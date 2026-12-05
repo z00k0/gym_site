@@ -26,23 +26,27 @@ MUSCLE_REGIONS = {
 
 @register.inclusion_tag("workouts/_muscle_map.html")
 def workout_muscle_map(items):
-    names = set()
+    primary_names = set()
+    secondary_names = set()
     for item in items:
         if item.exercise_id:
             exercise = item.exercise
-            for name in (exercise.target, *(exercise.secondary_muscles or [])):
+            if exercise.target.strip():
+                primary_names.add(exercise.target.strip().casefold())
+            for name in exercise.secondary_muscles or []:
                 if isinstance(name, str) and name.strip():
-                    names.add(name.strip().casefold())
+                    secondary_names.add(name.strip().casefold())
 
-    active_regions = set()
+    names = primary_names | secondary_names
+    region_classes = {}
     muscle_labels = []
     matched_names = set()
     for region, (label, aliases) in MUSCLE_REGIONS.items():
         matches = names.intersection(aliases.split("|"))
         if matches:
-            active_regions.add(region)
+            region_classes[region] = "is-primary" if matches & primary_names else "is-secondary"
             muscle_labels.append(label)
             matched_names.update(matches)
 
     muscle_labels.extend(sorted(names - matched_names))
-    return {"active_regions": active_regions, "muscle_labels": muscle_labels}
+    return {"region_classes": region_classes, "muscle_labels": muscle_labels}

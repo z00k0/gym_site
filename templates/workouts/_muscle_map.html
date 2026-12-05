@@ -3,38 +3,71 @@
   <h2 id="workout-muscles-title">Задействованные мышцы</h2>
   <div class="workout-muscle-figures" aria-hidden="true">
     <figure>
-      <svg viewBox="0 0 84 144">
-        <path class="muscle-silhouette" d="M34 14a8 10 0 1 1 16 0a8 10 0 1 1-16 0ZM37 22H47L49 28L62 31Q69 33 71 43L76 63L80 82Q80 90 74 88L68 79L62 60L58 45L54 60Q59 69 59 79L60 105L59 131L64 138Q63 142 51 140L50 132L46 105L42 83L38 105L34 132L33 140Q21 142 20 138L25 131L24 105L25 79Q25 69 30 60L26 45L22 60L16 79L10 88Q4 90 4 82L8 63L13 43Q15 33 22 31L35 28Z"/>
-        <path class="muscle-region{% if 'neck' in active_regions %} is-active{% endif %}" d="M37 21H47L50 31H34Z"/>
-        <path class="muscle-region{% if 'chest' in active_regions %} is-active{% endif %}" d="M25 33Q33 28 41 33V47Q32 49 25 43ZM43 33Q51 28 59 33V43Q52 49 43 47Z"/>
-        <path class="muscle-region{% if 'shoulders' in active_regions %} is-active{% endif %}" d="M25 32Q16 32 15 43L23 45ZM59 32Q68 32 69 43L61 45Z"/>
-        <path class="muscle-region{% if 'biceps' in active_regions %} is-active{% endif %}" d="M15 44L23 46L20 61L12 59ZM69 44L61 46L64 61L72 59Z"/>
-        <path class="muscle-region{% if 'forearms' in active_regions %} is-active{% endif %}" d="M12 60L20 62L14 80L8 79ZM72 60L64 62L70 80L76 79Z"/>
-        <path class="muscle-region{% if 'abs' in active_regions %} is-active{% endif %}" d="M35 47H49L48 68L42 74L36 68Z"/>
-        <path class="muscle-region{% if 'obliques' in active_regions %} is-active{% endif %}" d="M26 45L34 49L35 68L28 65ZM58 45L50 49L49 68L56 65Z"/>
-        <path class="muscle-region{% if 'quads' in active_regions %} is-active{% endif %}" d="M27 72L38 75L36 102L25 104ZM57 72L46 75L48 102L59 104Z"/>
-        <path class="muscle-region{% if 'adductors' in active_regions %} is-active{% endif %}" d="M39 76L41 82L37 102ZM45 76L43 82L47 102Z"/>
-        <path class="muscle-region{% if 'shins' in active_regions %} is-active{% endif %}" d="M25 107L36 106L32 132H25ZM59 107L48 106L52 132H59Z"/>
+      <svg viewBox="0 0 120 246">
+        <path class="muscle-silhouette" d="M60 4C52 4 48 10 48 18c0 7 1 11 5 15l-1 7c-5 5-12 6-17 10-7 5-9 13-11 21l-5 18c-6 7-9 19-13 29l-4 5 1 5 8 3 6-2 2-8 9-16 9-16 5-14c2 11 2 17 0 25-4 12-6 24-5 36l3 34c-3 10-3 20-1 32l4 24-1 6-7 6c-2 3 2 4 7 4l10-2c2-1 2-4 2-8l-1-8 3-27c2-12 0-19 0-27l4-34h2l4 34c0 8-2 15 0 27l3 27-1 8c0 4 0 7 2 8l10 2c5 0 9-1 7-4l-7-6-1-6 4-24c2-12 2-22-1-32l3-34c1-12-1-24-5-36-2-8-2-14 0-25l5 14 9 16 9 16 2 8 6 2 8-3 1-5-4-5c-4-10-7-22-13-29l-5-18c-2-8-4-16-11-21-5-4-12-5-17-10l-1-7c4-4 5-8 5-15 0-8-4-14-12-14Z"/>
+        <g id="muscle-front-half">
+          <path class="muscle-region{% if region_classes.neck %} {{ region_classes.neck }}{% endif %}"
+                d="M54 33Q57 30 60 33V43Q56 42 53 40Z"/>
+          <path class="muscle-region{% if region_classes.shoulders %} {{ region_classes.shoulders }}{% endif %}"
+                d="M29 65Q30 49 40 48Q45 46 50 48Q37 53 29 65Z"/>
+          <path class="muscle-region{% if region_classes.chest %} {{ region_classes.chest }}{% endif %}"
+                d="M59 50Q47 47 39 56Q36 61 39 67Q46 74 55 71Q60 69 59 63Z"/>
+          <path class="muscle-region{% if region_classes.biceps %} {{ region_classes.biceps }}{% endif %}"
+                d="M37 61Q41 67 36 78Q32 89 27 89Q22 88 25 80Q29 68 37 61Z"/>
+          <path class="muscle-region{% if region_classes.forearms %} {{ region_classes.forearms }}{% endif %}"
+                d="M23 90Q29 88 27 96Q24 108 15 117Q10 121 11 115Q16 96 23 90Z"/>
+          <path class="muscle-region{% if region_classes.abs %} {{ region_classes.abs }}{% endif %}"
+                d="M59 74Q51 72 51 79L52 93Q52 106 59 111Z"/>
+          <path class="muscle-region{% if region_classes.obliques %} {{ region_classes.obliques }}{% endif %}"
+                d="M47 73Q51 74 49 84Q48 98 52 102Q44 100 44 92Q46 83 47 73ZM44 96Q47 104 54 106L57 112Q47 112 43 104Z"/>
+          <path class="muscle-region{% if region_classes.adductors %} {{ region_classes.adductors }}{% endif %}"
+                d="M49 117Q54 121 59 122L57 146Q55 137 49 130Q46 125 49 117Z"/>
+          <path class="muscle-region{% if region_classes.quads %} {{ region_classes.quads }}{% endif %}"
+                d="M42 110Q47 113 46 124Q48 130 52 135Q57 144 54 156Q52 166 48 164Q42 159 40 149Q37 133 42 110Z"/>
+          <path class="muscle-region{% if region_classes.shins %} {{ region_classes.shins }}{% endif %}"
+                d="M44 174Q49 168 52 176Q53 188 50 203L47 216Q44 219 44 209Q40 183 44 174Z"/>
+        </g>
+        <use href="#muscle-front-half" transform="translate(120 0) scale(-1 1)"/>
       </svg>
       <figcaption>Спереди</figcaption>
     </figure>
     <figure>
-      <svg viewBox="0 0 84 144">
-        <path class="muscle-silhouette" d="M34 14a8 10 0 1 1 16 0a8 10 0 1 1-16 0ZM37 22H47L49 28L62 31Q69 33 71 43L76 63L80 82Q80 90 74 88L68 79L62 60L58 45L54 60Q59 69 59 79L60 105L59 131L64 138Q63 142 51 140L50 132L46 105L42 83L38 105L34 132L33 140Q21 142 20 138L25 131L24 105L25 79Q25 69 30 60L26 45L22 60L16 79L10 88Q4 90 4 82L8 63L13 43Q15 33 22 31L35 28Z"/>
-        <path class="muscle-region{% if 'neck' in active_regions %} is-active{% endif %}" d="M37 21H47L50 31H34Z"/>
-        <path class="muscle-region{% if 'shoulders' in active_regions %} is-active{% endif %}" d="M25 32Q16 32 15 43L23 45ZM59 32Q68 32 69 43L61 45Z"/>
-        <path class="muscle-region{% if 'forearms' in active_regions %} is-active{% endif %}" d="M12 60L20 62L14 80L8 79ZM72 60L64 62L70 80L76 79Z"/>
-        <path class="muscle-region{% if 'triceps' in active_regions %} is-active{% endif %}" d="M15 44L23 46L20 61L12 59ZM69 44L61 46L64 61L72 59Z"/>
-        <path class="muscle-region{% if 'upper_back' in active_regions %} is-active{% endif %}" d="M26 34L35 29L42 33L49 29L58 34L53 43L42 51L31 43Z"/>
-        <path class="muscle-region{% if 'lats' in active_regions %} is-active{% endif %}" d="M25 44L40 52L38 62L29 60ZM59 44L44 52L46 62L55 60Z"/>
-        <path class="muscle-region{% if 'lower_back' in active_regions %} is-active{% endif %}" d="M41 53H43L49 67L42 72L35 67Z"/>
-        <path class="muscle-region{% if 'glutes' in active_regions %} is-active{% endif %}" d="M28 65L41 72V80Q32 86 26 77ZM56 65L43 72V80Q52 86 58 77Z"/>
-        <path class="muscle-region{% if 'hamstrings' in active_regions %} is-active{% endif %}" d="M26 81L40 84L36 103L25 104ZM58 81L44 84L48 103L59 104Z"/>
-        <path class="muscle-region{% if 'calves' in active_regions %} is-active{% endif %}" d="M25 107L36 106L32 132H25ZM59 107L48 106L52 132H59Z"/>
+      <svg viewBox="0 0 120 246">
+        <path class="muscle-silhouette" d="M60 4C52 4 48 10 48 18c0 7 1 11 5 15l-1 7c-5 5-12 6-17 10-7 5-9 13-11 21l-5 18c-6 7-9 19-13 29l-4 5 1 5 8 3 6-2 2-8 9-16 9-16 5-14c2 11 2 17 0 25-4 12-6 24-5 36l3 34c-3 10-3 20-1 32l4 24-1 6-7 6c-2 3 2 4 7 4l10-2c2-1 2-4 2-8l-1-8 3-27c2-12 0-19 0-27l4-34h2l4 34c0 8-2 15 0 27l3 27-1 8c0 4 0 7 2 8l10 2c5 0 9-1 7-4l-7-6-1-6 4-24c2-12 2-22-1-32l3-34c1-12-1-24-5-36-2-8-2-14 0-25l5 14 9 16 9 16 2 8 6 2 8-3 1-5-4-5c-4-10-7-22-13-29l-5-18c-2-8-4-16-11-21-5-4-12-5-17-10l-1-7c4-4 5-8 5-15 0-8-4-14-12-14Z"/>
+        <g id="muscle-back-half">
+          <path class="muscle-region{% if region_classes.neck %} {{ region_classes.neck }}{% endif %}"
+                d="M54 33Q57 30 60 33V43Q56 42 53 40Z"/>
+          <path class="muscle-region{% if region_classes.shoulders %} {{ region_classes.shoulders }}{% endif %}"
+                d="M28 66Q30 53 38 49L49 53Q42 63 28 66Z"/>
+          <path class="muscle-region{% if region_classes.triceps %} {{ region_classes.triceps }}{% endif %}"
+                d="M28 68Q35 65 40 61Q39 75 34 83L31 77Q29 85 24 88Q22 80 28 68Z"/>
+          <path class="muscle-region{% if region_classes.forearms %} {{ region_classes.forearms }}{% endif %}"
+                d="M23 90Q29 88 27 96Q24 108 15 117Q10 121 11 115Q16 96 23 90Z"/>
+          <path class="muscle-region{% if region_classes.upper_back %} {{ region_classes.upper_back }}{% endif %}"
+                d="M60 40Q54 45 40 48L51 53Q52 60 60 74Z"/>
+          <path class="muscle-region{% if region_classes.lats %} {{ region_classes.lats }}{% endif %}"
+                d="M49 55Q52 68 58 75Q56 88 49 96Q43 89 42 79L42 64Z"/>
+          <path class="muscle-region{% if region_classes.lower_back %} {{ region_classes.lower_back }}{% endif %}"
+                d="M60 77Q56 97 49 99Q53 104 60 110Z"/>
+          <path class="muscle-region{% if region_classes.glutes %} {{ region_classes.glutes }}{% endif %}"
+                d="M47 104Q52 102 58 112Q62 121 56 124Q47 128 41 123Q39 118 47 104Z"/>
+          <path class="muscle-region{% if region_classes.adductors %} {{ region_classes.adductors }}{% endif %}"
+                d="M55 127L59 125L57 154Q54 146 55 127Z"/>
+          <path class="muscle-region{% if region_classes.hamstrings %} {{ region_classes.hamstrings }}{% endif %}"
+                d="M42 128Q47 125 53 127Q55 143 52 159Q49 174 45 168Q40 159 39 140Q39 133 42 128Z"/>
+          <path class="muscle-region{% if region_classes.calves %} {{ region_classes.calves }}{% endif %}"
+                d="M44 174Q50 171 53 180Q54 188 51 197L48 210Q44 219 42 206Q38 188 44 174Z"/>
+        </g>
+        <use href="#muscle-back-half" transform="translate(120 0) scale(-1 1)"/>
       </svg>
       <figcaption>Сзади</figcaption>
     </figure>
   </div>
+  <ul class="workout-muscle-legend">
+    <li><span class="muscle-region is-primary" aria-hidden="true"></span>Первичные</li>
+    <li><span class="muscle-region is-secondary" aria-hidden="true"></span>Вторичные</li>
+    <li><span class="muscle-region" aria-hidden="true"></span>Не задействованы</li>
+  </ul>
   <ul class="tags workout-muscle-labels">
     {% for label in muscle_labels %}<li><span>{{ label }}</span></li>{% endfor %}
   </ul>
