@@ -57,6 +57,7 @@ def test_detail_shows_most_reps_at_best_weight(client):
     assert response.context["progress"] == {
         "best_load": Decimal("80"),
         "best_reps": 6,
+        "total_reps": 22,
         "volume": Decimal("1520"),
     }
 
@@ -82,6 +83,8 @@ def test_detail_filters_history_by_weight_and_sorts_by_weight(client):
         Decimal("80.00"),
     ]
     assert filtered.context["selected_weight"] == Decimal("80")
+    assert filtered.context["progress"]["total_reps"] == 10
+    assert filtered.context["progress"]["volume"] == Decimal("800")
 
     ascending = client.get(url, {"sort": "weight_asc"})
     assert [item.load_kg for item in ascending.context["history"]] == [

@@ -22,7 +22,8 @@
 <div class="stats-grid progress-stats">
   <article class="card"><span>Лучший вес</span><strong>{{ progress.best_load }} кг</strong></article>
   <article class="card"><span>Максимум повторений с лучшим весом</span><strong>{{ progress.best_reps }}</strong></article>
-  {% if progress.volume %}<article class="card"><span>Общий объем</span><strong>{{ progress.volume|floatformat:0 }} кг</strong></article>{% endif %}
+  <article class="card"><span>Всего повторений{% if selected_weight %} с весом {{ selected_weight|floatformat:"-2" }} кг{% endif %}</span><strong>{{ progress.total_reps }}</strong></article>
+  {% if progress.volume %}<article class="card"><span>Общий вес{% if selected_weight %} с весом {{ selected_weight|floatformat:"-2" }} кг{% endif %}</span><strong>{{ progress.volume|floatformat:0 }} кг</strong></article>{% endif %}
 </div>
 {% endif %}
 <section>

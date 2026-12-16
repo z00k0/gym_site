@@ -96,15 +96,17 @@ def detail(request, pk):
         .first()
     )
     progress = {"best_load": best_set["load_kg"], "best_reps": best_set["reps"]} if best_set else {}
-    if exercise.load_kind == Exercise.LoadKind.EXTERNAL:
-        progress["volume"] = completed_sets.aggregate(
-            value=Sum(
-                ExpressionWrapper(
-                    F("reps") * F("load_kg"),
-                    output_field=DecimalField(max_digits=14, decimal_places=2),
+    if best_set:
+        progress["total_reps"] = history_sets.aggregate(value=Sum("reps"))["value"] or 0
+        if exercise.load_kind == Exercise.LoadKind.EXTERNAL:
+            progress["volume"] = history_sets.aggregate(
+                value=Sum(
+                    ExpressionWrapper(
+                        F("reps") * F("load_kg"),
+                        output_field=DecimalField(max_digits=14, decimal_places=2),
+                    )
                 )
-            )
-        )["value"]
+            )["value"] or 0
     return render(
         request,
         "exercises/detail.html",
