@@ -22,47 +22,79 @@
 <div class="stats-grid progress-stats">
   <article class="card"><span>Лучший вес</span><strong>{{ progress.best_load }} кг</strong></article>
   <article class="card"><span>Максимум повторений с лучшим весом</span><strong>{{ progress.best_reps }}</strong></article>
-  <article class="card"><span>Всего повторений{% if selected_weight %} с весом {{ selected_weight|floatformat:"-2" }} кг{% endif %}</span><strong>{{ progress.total_reps }}</strong></article>
-  {% if progress.volume %}<article class="card"><span>Общий вес{% if selected_weight %} с весом {{ selected_weight|floatformat:"-2" }} кг{% endif %}</span><strong>{{ progress.volume|floatformat:0 }} кг</strong></article>{% endif %}
 </div>
 {% endif %}
-<section>
-  <div class="section-head">
-    <h2>Недавние результаты</h2>
-    {% if weights %}
-    <form method="get" class="history-filters">
-      <label>
-        <span>Вес</span>
-        <select name="weight" onchange="this.form.submit()">
-          <option value="">Все веса</option>
-          {% for weight in weights %}
-            <option value="{{ weight }}"{% if selected_weight == weight %} selected{% endif %}>{{ weight|floatformat:"-2" }} кг</option>
-          {% endfor %}
-        </select>
-      </label>
-      <label>
-        <span>Сортировка</span>
-        <select name="sort" onchange="this.form.submit()">
-          <option value=""{% if not sort %} selected{% endif %}>Сначала новые</option>
-          <option value="weight_desc"{% if sort == 'weight_desc' %} selected{% endif %}>Сначала больший вес</option>
-          <option value="weight_asc"{% if sort == 'weight_asc' %} selected{% endif %}>Сначала меньший вес</option>
-        </select>
-      </label>
-      <noscript><button class="button">Показать</button></noscript>
-    </form>
-    {% endif %}
-  </div>
-  <div class="stack">
-    {% for item in history %}
-      <div class="list-card">
-        <span>
-          <strong>{{ item.reps }} × {{ item.load_kg }} кг</strong>
-          <small>{{ item.workout_exercise.workout.started_at|date:'d.m.Y' }}</small>
-        </span>
+<section class="history-section">
+  <form method="get">
+    <div class="section-head">
+      <h2>История результатов</h2>
+      <div class="history-actions">
+        {% if has_filters %}<a class="button" href="{% url 'exercise_detail' exercise.pk %}">Сбросить</a>{% endif %}
+        <button class="button primary">Применить</button>
       </div>
-    {% empty %}
-      <div class="empty">{% if selected_weight %}Подходов с таким весом пока нет.{% else %}Выполненных подходов пока нет.{% endif %}</div>
-    {% endfor %}
-  </div>
+    </div>
+    <div class="table-wrap">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>
+              {% if date_filters %}
+              <details class="table-filter">
+                <summary>Дата{% if selected_date_values %} <span class="filter-badge">{{ selected_date_values|length }}</span>{% endif %}</summary>
+                <div class="filter-menu">
+                  {% for option in date_filters %}
+                  <label><input type="checkbox" name="date" value="{{ option.value }}"{% if option.selected %} checked{% endif %}>{{ option.label }}</label>
+                  {% endfor %}
+                </div>
+              </details>
+              {% else %}Дата{% endif %}
+            </th>
+            <th>
+              {% if weight_options %}
+              <details class="table-filter">
+                <summary>Вес{% if selected_weights %} <span class="filter-badge">{{ selected_weights|length }}</span>{% endif %}</summary>
+                <div class="filter-menu">
+                  {% for weight in weight_options %}
+                  <label><input type="checkbox" name="weight" value="{{ weight }}"{% if weight in selected_weights %} checked{% endif %}>{{ weight|floatformat:"-2" }} кг</label>
+                  {% endfor %}
+                </div>
+              </details>
+              {% else %}Вес{% endif %}
+            </th>
+            <th>
+              {% if rep_options %}
+              <details class="table-filter table-filter-right">
+                <summary>Количество повторений{% if selected_reps %} <span class="filter-badge">{{ selected_reps|length }}</span>{% endif %}</summary>
+                <div class="filter-menu">
+                  {% for reps in rep_options %}
+                  <label><input type="checkbox" name="reps" value="{{ reps }}"{% if reps in selected_reps %} checked{% endif %}>{{ reps }}</label>
+                  {% endfor %}
+                </div>
+              </details>
+              {% else %}Количество повторений{% endif %}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in history %}
+          <tr>
+            <td>{{ item.performed_date|date:"d.m.Y" }}</td>
+            <td>{{ item.load_kg|floatformat:"-2" }} кг</td>
+            <td>{{ item.reps }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="table-empty">{% if has_filters %}Подходов с выбранными фильтрами нет.{% else %}Выполненных подходов пока нет.{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th>Итого</th>
+            <td><strong>{{ totals.weight|floatformat:"-2" }} кг</strong></td>
+            <td><strong>{{ totals.reps }}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </form>
 </section>
 {% endblock %}

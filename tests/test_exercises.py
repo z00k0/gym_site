@@ -57,13 +57,12 @@ def test_detail_shows_most_reps_at_best_weight(client):
     assert response.context["progress"] == {
         "best_load": Decimal("80"),
         "best_reps": 6,
-        "total_reps": 22,
-        "volume": Decimal("1520"),
     }
+    assert response.context["totals"] == {"reps": 22, "weight": Decimal("1520.00")}
 
 
 @pytest.mark.django_db
-def test_detail_filters_history_by_weight_and_sorts_by_weight(client):
+def test_detail_filters_history_by_columns_and_totals(client):
     user = User.objects.create_user("history@example.com", "test-password-123")
     exercise = Exercise.objects.create(name="Squat", load_kind=Exercise.LoadKind.EXTERNAL)
     workout = user.workouts.create(started_at=timezone.now(), status=Workout.Status.COMPLETED)
@@ -74,29 +73,29 @@ def test_detail_filters_history_by_weight_and_sorts_by_weight(client):
     url = reverse("exercise_detail", args=[exercise.pk])
 
     response = client.get(url)
-    assert response.context["weights"] == [Decimal("100"), Decimal("80"), Decimal("60")]
-    assert "Все веса" in response.content.decode()
+    assert response.context["date_filters"][0]["selected"] is False
+    assert response.context["weight_options"] == [Decimal("100"), Decimal("80"), Decimal("60")]
+    assert response.context["rep_options"] == [12, 6, 4, 2]
+    assert "Количество повторений" in response.content.decode()
 
-    filtered = client.get(url, {"weight": "80"})
+    filtered = client.get(url, {"weight": ["80"]})
     assert [item.load_kg for item in filtered.context["history"]] == [
         Decimal("80.00"),
         Decimal("80.00"),
     ]
-    assert filtered.context["selected_weight"] == Decimal("80")
-    assert filtered.context["progress"]["total_reps"] == 10
-    assert filtered.context["progress"]["volume"] == Decimal("800")
+    assert filtered.context["selected_weights"] == [Decimal("80")]
+    assert filtered.context["totals"] == {"reps": 10, "weight": Decimal("800.00")}
 
-    ascending = client.get(url, {"sort": "weight_asc"})
-    assert [item.load_kg for item in ascending.context["history"]] == [
-        Decimal("60.00"),
-        Decimal("80.00"),
-        Decimal("80.00"),
-        Decimal("100.00"),
-    ]
+    multiple = client.get(url, {"weight": ["80", "60"], "reps": ["4", "12"]})
+    assert [item.reps for item in multiple.context["history"]] == [4, 12]
+    assert multiple.context["totals"] == {"reps": 16, "weight": Decimal("1040.00")}
 
-    descending = client.get(url, {"sort": "weight_desc", "weight": "80"})
-    assert [item.reps for item in descending.context["history"]] == [6, 4]
+    date_value = response.context["date_filters"][0]["value"]
+    by_date = client.get(url, {"date": [date_value]})
+    assert len(by_date.context["history"]) == 4
+    assert by_date.context["totals"] == {"reps": 24, "weight": Decimal("1720.00")}
 
-    invalid = client.get(url, {"weight": "not-a-weight"})
-    assert invalid.context["selected_weight"] is None
+    invalid = client.get(url, {"weight": "not-a-weight", "reps": "abc"})
+    assert invalid.context["selected_weights"] == []
+    assert invalid.context["selected_reps"] == []
     assert len(invalid.context["history"]) == 4
