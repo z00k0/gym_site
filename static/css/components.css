@@ -258,6 +258,22 @@
   margin: 25px 0;
 }
 
+.history-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.history-filters label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
 @media (max-width: 760px) {
   .exercise-select-menu {
     width: 100%;
@@ -272,6 +288,10 @@
   }
 
   .progress-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .history-filters {
     grid-template-columns: 1fr;
   }
 }

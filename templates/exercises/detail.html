@@ -1,6 +1,67 @@
 {% extends 'base.html' %}{% load static %}
 {% block content %}
-<a href="{% url 'exercise_catalog' %}">← Каталог</a><div class="exercise-detail"><div>{% if exercise.gif_path %}<img class="exercise-media" src="{% get_static_prefix %}dataset/{{ exercise.gif_path }}" alt="{{ exercise.name }}">{% endif %}{% if exercise.attribution %}<small>{{ exercise.attribution }}</small>{% endif %}</div><div><p class="eyebrow">{{ exercise.get_load_kind_display }}</p><h1>{% if alias_form.instance %}{{ alias_form.instance.alias }}{% else %}{{ exercise.name }}{% endif %}</h1>{% if alias_form.instance %}<p class="muted">{{ exercise.name }}</p>{% endif %}<div class="tags"><span>{{ exercise.equipment }}</span><span>{{ exercise.body_part }}</span><span>{{ exercise.target }}</span></div><p>{{ exercise.instructions_ru|default:'Описание пока отсутствует.' }}</p><form method="post" action="{% url 'exercise_alias' exercise.pk %}" class="inline-form">{% csrf_token %}{{ alias_form.alias }}<button class="button">Сохранить личное название</button></form>{% if exercise.owner_id == user.id %}<p><a href="{% url 'exercise_edit' exercise.pk %}">Редактировать</a></p>{% endif %}</div></div>
-{% if progress.best_reps %}<div class="stats-grid progress-stats"><article class="card"><span>Лучший вес</span><strong>{{ progress.best_load }} кг</strong></article><article class="card"><span>Максимум повторений с лучшим весом</span><strong>{{ progress.best_reps }}</strong></article>{% if progress.volume %}<article class="card"><span>Общий объем</span><strong>{{ progress.volume|floatformat:0 }} кг</strong></article>{% endif %}</div>{% endif %}
-<section><h2>Недавние результаты</h2><div class="stack">{% for item in history %}<div class="list-card"><span><strong>{{ item.reps }} × {{ item.load_kg }} кг</strong><small>{{ item.workout_exercise.workout.started_at|date:'d.m.Y' }}</small></span></div>{% empty %}<div class="empty">Выполненных подходов пока нет.</div>{% endfor %}</div></section>
+<a href="{% url 'exercise_catalog' %}">← Каталог</a>
+<div class="exercise-detail">
+  <div>
+    {% if exercise.gif_path %}<img class="exercise-media" src="{% get_static_prefix %}dataset/{{ exercise.gif_path }}" alt="{{ exercise.name }}">{% endif %}
+    {% if exercise.attribution %}<small>{{ exercise.attribution }}</small>{% endif %}
+  </div>
+  <div>
+    <p class="eyebrow">{{ exercise.get_load_kind_display }}</p>
+    <h1>{% if alias_form.instance %}{{ alias_form.instance.alias }}{% else %}{{ exercise.name }}{% endif %}</h1>
+    {% if alias_form.instance %}<p class="muted">{{ exercise.name }}</p>{% endif %}
+    <div class="tags"><span>{{ exercise.equipment }}</span><span>{{ exercise.body_part }}</span><span>{{ exercise.target }}</span></div>
+    <p>{{ exercise.instructions_ru|default:'Описание пока отсутствует.' }}</p>
+    <form method="post" action="{% url 'exercise_alias' exercise.pk %}" class="inline-form">
+      {% csrf_token %}{{ alias_form.alias }}<button class="button">Сохранить личное название</button>
+    </form>
+    {% if exercise.owner_id == user.id %}<p><a href="{% url 'exercise_edit' exercise.pk %}">Редактировать</a></p>{% endif %}
+  </div>
+</div>
+{% if progress.best_reps %}
+<div class="stats-grid progress-stats">
+  <article class="card"><span>Лучший вес</span><strong>{{ progress.best_load }} кг</strong></article>
+  <article class="card"><span>Максимум повторений с лучшим весом</span><strong>{{ progress.best_reps }}</strong></article>
+  {% if progress.volume %}<article class="card"><span>Общий объем</span><strong>{{ progress.volume|floatformat:0 }} кг</strong></article>{% endif %}
+</div>
+{% endif %}
+<section>
+  <div class="section-head">
+    <h2>Недавние результаты</h2>
+    {% if weights %}
+    <form method="get" class="history-filters">
+      <label>
+        <span>Вес</span>
+        <select name="weight" onchange="this.form.submit()">
+          <option value="">Все веса</option>
+          {% for weight in weights %}
+            <option value="{{ weight }}"{% if selected_weight == weight %} selected{% endif %}>{{ weight|floatformat:"-2" }} кг</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Сортировка</span>
+        <select name="sort" onchange="this.form.submit()">
+          <option value=""{% if not sort %} selected{% endif %}>Сначала новые</option>
+          <option value="weight_desc"{% if sort == 'weight_desc' %} selected{% endif %}>Сначала больший вес</option>
+          <option value="weight_asc"{% if sort == 'weight_asc' %} selected{% endif %}>Сначала меньший вес</option>
+        </select>
+      </label>
+      <noscript><button class="button">Показать</button></noscript>
+    </form>
+    {% endif %}
+  </div>
+  <div class="stack">
+    {% for item in history %}
+      <div class="list-card">
+        <span>
+          <strong>{{ item.reps }} × {{ item.load_kg }} кг</strong>
+          <small>{{ item.workout_exercise.workout.started_at|date:'d.m.Y' }}</small>
+        </span>
+      </div>
+    {% empty %}
+      <div class="empty">{% if selected_weight %}Подходов с таким весом пока нет.{% else %}Выполненных подходов пока нет.{% endif %}</div>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

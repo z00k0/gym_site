@@ -1,3 +1,5 @@
+from decimal import Decimal, InvalidOperation
+
 from django.contrib.auth.decorators import login_required
 from django.db.models import DecimalField, ExpressionWrapper, F, Prefetch, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -59,9 +61,34 @@ def detail(request, pk):
         completed=True,
         workout_exercise__workout__status="completed",
     )
-    history = completed_sets.select_related("workout_exercise__workout").order_by(
-        "-workout_exercise__workout__started_at"
-    )[:30]
+    weights = list(
+        completed_sets.filter(load_kg__isnull=False)
+        .values_list("load_kg", flat=True)
+        .distinct()
+        .order_by("-load_kg")
+    )
+    selected_weight = None
+    weight_param = request.GET.get("weight", "").strip()
+    if weight_param:
+        try:
+            parsed_weight = Decimal(weight_param)
+        except InvalidOperation:
+            parsed_weight = None
+        if parsed_weight in weights:
+            selected_weight = parsed_weight
+    history_sets = completed_sets
+    if selected_weight is not None:
+        history_sets = history_sets.filter(load_kg=selected_weight)
+
+    sort = request.GET.get("sort", "")
+    sort_options = {
+        "weight_desc": ("-load_kg", "-workout_exercise__workout__started_at", "-pk"),
+        "weight_asc": ("load_kg", "-workout_exercise__workout__started_at", "-pk"),
+    }
+    ordering = sort_options.get(
+        sort, ("-workout_exercise__workout__started_at", "-pk")
+    )
+    history = history_sets.select_related("workout_exercise__workout").order_by(*ordering)[:30]
     best_set = (
         completed_sets.filter(load_kg__isnull=False, reps__isnull=False)
         .order_by("-load_kg", "-reps")
@@ -86,6 +113,9 @@ def detail(request, pk):
             "alias_form": AliasForm(instance=alias),
             "history": history,
             "progress": progress,
+            "weights": weights,
+            "selected_weight": selected_weight,
+            "sort": sort if sort in sort_options else "",
         },
     )
 
